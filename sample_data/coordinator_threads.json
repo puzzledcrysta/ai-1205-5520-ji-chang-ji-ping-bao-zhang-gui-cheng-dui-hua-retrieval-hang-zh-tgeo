@@ -1,0 +1,23 @@
+[
+  {
+    "dispatch_id": "DISP-APRON-01",
+    "role": "APRON-COORD",
+    "badge_level": 2,
+    "as_of_utc": "2026-08-22T09:15:00Z",
+    "messages": [
+      {"speaker": "coordinator", "text": "国内航班准备推出STAND-312机位，机坪阵风偏大。"},
+      {"speaker": "assistant", "text": "已关联T1-DOM区STAND-312机位，请补充要核对的保障条件。"},
+      {"speaker": "coordinator", "text": "该机位翼尖净距和风速轮挡限制是多少？"}
+    ]
+  },
+  {
+    "dispatch_id": "DISP-APRON-02",
+    "role": "APRON-COORD",
+    "badge_level": 2,
+    "as_of_utc": "2026-08-22T14:30:00+08:00",
+    "messages": [
+      {"speaker": "coordinator", "text": "国际宽体机进T2国际区二号除冰坪准备除冰。"},
+      {"speaker": "coordinator", "text": "该除冰坪Ⅱ型除冰液温度范围和报告要求是什么？"}
+    ]
+  }
+]

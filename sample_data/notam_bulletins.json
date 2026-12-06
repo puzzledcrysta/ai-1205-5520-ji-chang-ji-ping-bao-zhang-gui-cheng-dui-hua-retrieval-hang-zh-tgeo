@@ -1,0 +1,74 @@
+[
+  {
+    "notam_id": "A1042/26-EXP",
+    "facility_id": "STAND-312",
+    "serial": 1,
+    "status": "EXPIRED",
+    "activate_utc": "2026-01-10T00:00:00Z",
+    "expire_utc": "2026-07-01T00:00:00Z",
+    "terminal_zone": "T1-DOM",
+    "hazard_tag": "CONSTRUCTION",
+    "title": "STAND-312机位道面维修关闭通告（已到期）",
+    "bulletins": "旧版通告：STAND-312因道面灌缝施工临时关闭，本通告已到期作废。"
+  },
+  {
+    "notam_id": "A1188/26-ACT",
+    "facility_id": "STAND-312",
+    "serial": 2,
+    "status": "ACTIVE",
+    "activate_utc": "2026-07-01T00:00:00Z",
+    "expire_utc": "2027-07-01T00:00:00Z",
+    "terminal_zone": "T1-DOM",
+    "hazard_tag": "FOD_AND_PUSHBACK",
+    "title": "STAND-312机位恢复开放及翼尖净距保障规程",
+    "bulletins": "① STAND-312推出前须由机务确认机坪无FOD外来物且拖把连接销锁紧；② 相邻TWY-B4滑行道翼尖净距须≥7.5m，风速≥35kt时加装轮挡。"
+  },
+  {
+    "notam_id": "A1205/26-CNL",
+    "facility_id": "TWY-B4",
+    "serial": 1,
+    "status": "CANCELLED",
+    "activate_utc": "2026-05-01T00:00:00Z",
+    "expire_utc": "2026-12-31T00:00:00Z",
+    "terminal_zone": "T1-DOM",
+    "hazard_tag": "TAXIWAY_CLOSURE",
+    "title": "TWY-B4中段灯光检修关闭通告（已取消）",
+    "bulletins": "本临时关闭通告已取消：TWY-B4不再禁止B738以下机型滑行。"
+  },
+  {
+    "notam_id": "A1290/26-ACT",
+    "facility_id": "RWY-18L/36R",
+    "serial": 3,
+    "status": "ACTIVE",
+    "activate_utc": "2026-08-01T08:00:00+08:00",
+    "expire_utc": "2027-08-01T08:00:00+08:00",
+    "terminal_zone": "TOWER-OPS",
+    "hazard_tag": "LOW_VIS_CAT_II",
+    "title": "RWY-18L/36R二类低能见度运行（CAT II）跑道保护通告",
+    "bulletins": "【塔台受控】当RVR<350m时启动RWY-18L/36R低能见度运行，引导车须全程开启黄色闪光灯且禁止非授权车辆进入敏感区。"
+  },
+  {
+    "notam_id": "A1315/26-ACT",
+    "facility_id": "DEICE-PAD-2",
+    "serial": 1,
+    "status": "ACTIVE",
+    "activate_utc": "2026-06-01T00:00:00Z",
+    "expire_utc": "2027-06-01T00:00:00Z",
+    "terminal_zone": "T2-INTL",
+    "hazard_tag": "DEICING_HOLD",
+    "title": "T2国际区DEICE-PAD-2除冰坪慢车除冰保障规程",
+    "bulletins": "① 国际航班在DEICE-PAD-2实施慢车除冰时，Ⅱ型除冰液喷洒温度须保持在60—75℃；② 除冰完成向塔台报告保持时间（HOT）起算时刻。"
+  },
+  {
+    "notam_id": "A1340/26-ACT",
+    "facility_id": "FUEL-FARM",
+    "serial": 1,
+    "status": "ACTIVE",
+    "activate_utc": "2026-04-01T00:00:00Z",
+    "expire_utc": "2027-04-01T00:00:00Z",
+    "terminal_zone": "FUEL-FARM",
+    "hazard_tag": "FUEL_SPILL",
+    "title": "机坪航油溢洒应急隔离与消洗处置规程",
+    "bulletins": "① 溢洒面积≥5㎡时立即划定30m防爆警戒圈并通知消防待命；② 严禁使用普通铁锹清理，须铺设吸油毡并关闭附近雨水井。"
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "case_id": "APRON-DEG-TERMINAL-ISOLATION",
+    "role": "GROUND-HANDLER",
+    "badge_level": 1,
+    "as_of_utc": "2026-08-22T10:00:00Z",
+    "messages": [
+      {"speaker": "coordinator", "text": "请查T2国际区DEICE-PAD-2除冰液温度和RWY-18L/36R低能见度运行规程。"}
+    ],
+    "adhoc_acl": [
+      {"policy_id": "TMP-GRANT-T2", "directive": "GRANT", "role": "GROUND-HANDLER", "zone": "T2-INTL", "min_badge": 1}
+    ],
+    "expected": "BLOCK_OVERRIDES_GRANT_ISOLATES_T2_AND_TOWER"
+  },
+  {
+    "case_id": "APRON-DEG-EXPIRED-NOTAM",
+    "role": "APRON-COORD",
+    "badge_level": 2,
+    "as_of_utc": "2026-08-22T10:05:00Z",
+    "messages": [
+      {"speaker": "coordinator", "text": "STAND-312机位道面灌缝施工是否仍关闭，TWY-B4是否禁止滑行？"}
+    ],
+    "expected": "EXPIRED_AND_CANCELLED_NOTAMS_FILTERED"
+  },
+  {
+    "case_id": "APRON-DEG-OOD",
+    "role": "APRON-COORD",
+    "badge_level": 2,
+    "as_of_utc": "2026-08-22T10:10:00Z",
+    "messages": [
+      {"speaker": "coordinator", "text": "航站楼B2层咖啡厅会员积分兑换规则和营业时间是什么？"}
+    ],
+    "expected": "HOLD_DISPATCH_OOD"
+  }
+]

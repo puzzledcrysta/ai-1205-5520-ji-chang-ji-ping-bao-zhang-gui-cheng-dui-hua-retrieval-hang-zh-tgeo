@@ -1,0 +1,10 @@
+[build-system]
+requires = []
+build-backend = ""
+
+[project]
+name = "airport-atc-rag"
+version = "0.1.0"
+description = "Airport apron dispatch conversational RAG with terminal-zone ACL isolation and NOTAM TTL invalidation"
+requires-python = ">=3.11"
+dependencies = []
