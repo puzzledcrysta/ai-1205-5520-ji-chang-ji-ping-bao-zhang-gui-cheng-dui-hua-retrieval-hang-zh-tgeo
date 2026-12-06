@@ -11,6 +11,7 @@ from ..core.apron_journal import (
     ApronRuleError,
     ApronSqliteStore,
     EpochLockConflict,
+    StalePolicyVersion,
     compute_sha256_tree,
     persist_json_atomic,
 )
@@ -93,7 +94,15 @@ def seed_registry_epoch(
             "scoring_cfg": {
                 k: v
                 for k, v in seed_cfg.items()
-                if k not in {"airfield_code", "terminal_acl", "notam_patches", "facility_aliases"}
+                if k
+                not in {
+                    "airfield_code",
+                    "terminal_acl",
+                    "notam_patches",
+                    "facility_aliases",
+                    "protected_zones",
+                    "zone_aliases",
+                }
             },
         }
         p_hash = compute_sha256_tree(body)
@@ -135,6 +144,14 @@ def fetch_live_snapshot(store: ApronSqliteStore) -> RegistrySnapshot:
     return _hydrate_snapshot(row)
 
 
+def fetch_revision_snapshot(store: ApronSqliteStore, epoch: int) -> RegistrySnapshot:
+    """Hydrate a specific committed revision (used for old-order adjudication)."""
+    row = store.fetch_one("SELECT * FROM rule_revisions WHERE epoch = ?", (int(epoch),))
+    if row is None:
+        raise ApronRuleError("EPOCH_UNKNOWN", f"epoch {epoch} not found")
+    return _hydrate_snapshot(row)
+
+
 def apply_registry_mutation(
     store: ApronSqliteStore,
     expected_epoch: int,
@@ -142,15 +159,19 @@ def apply_registry_mutation(
     operator: str,
     reason: str,
     manifest_file: Path | None = None,
+    base_policy_hash: str | None = None,
 ) -> RegistrySnapshot:
     """Commit new policy revision with BEGIN IMMEDIATE optimistic lock."""
     with store.exclusive_tx() as conn:
-        ptr = conn.execute("SELECT live_epoch FROM rule_active_ptr WHERE slot_id = 1").fetchone()
+        ptr = conn.execute("SELECT live_epoch, live_hash FROM rule_active_ptr WHERE slot_id = 1").fetchone()
         if ptr is None:
             raise ApronRuleError("REGISTRY_UNSEEDED", "registry not initialized")
         live_ep = int(ptr["live_epoch"])
+        live_hash = str(ptr["live_hash"])
         if live_ep != expected_epoch:
             raise EpochLockConflict(expected_epoch=expected_epoch, live_epoch=live_ep)
+        if base_policy_hash is not None and base_policy_hash != live_hash:
+            raise StalePolicyVersion(expected_hash=base_policy_hash, live_hash=live_hash)
 
         mx_row = conn.execute("SELECT COALESCE(MAX(epoch), 0) AS mx FROM rule_revisions").fetchone()
         next_ep = int(mx_row["mx"]) + 1

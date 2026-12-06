@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -40,3 +41,7 @@ class ApronDispatchReceipt:
     disposition_text: str
     proofs: tuple[NotamClauseProof, ...] = field(default_factory=tuple)
     cache_trace: dict[str, bool] = field(default_factory=dict)
+    #: Signed temporary-authorization gate audit (accepted/withheld grants).
+    authorization_audit: dict[str, Any] = field(default_factory=dict)
+    #: Version pinning trace proving the issued sheet matches the live epoch.
+    version_trace: dict[str, Any] = field(default_factory=dict)

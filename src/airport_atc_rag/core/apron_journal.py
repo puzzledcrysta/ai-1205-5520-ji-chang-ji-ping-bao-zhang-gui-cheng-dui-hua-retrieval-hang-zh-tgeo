@@ -61,6 +61,18 @@ class EpochLockConflict(ApronRuleError):
         self.live_epoch = live_epoch
 
 
+class StalePolicyVersion(ApronRuleError):
+    """Raised when a late write carries an outdated policy_hash fence."""
+
+    def __init__(self, expected_hash: str, live_hash: str) -> None:
+        super().__init__(
+            "STALE_POLICY_VERSION",
+            f"caller base policy_hash {expected_hash[:12]} is no longer live ({live_hash[:12]})",
+        )
+        self.expected_hash = expected_hash
+        self.live_hash = live_hash
+
+
 class NotamWindowOverlapError(ApronRuleError):
     """Raised on overlapping active NOTAM windows for the same airfield facility."""
 

@@ -29,6 +29,37 @@ class ApronRagReceiptService:
         self._store = ApronSqliteStore(db_path)
         self._store.execute_script(RECEIPT_DDL)
 
+    def compile_dispatch(
+        self,
+        role: str,
+        as_of_utc: str,
+        snap: RegistrySnapshot,
+        intent: ResolvedApronIntent,
+        acl_res: RampIsolationOutput,
+        ttl_res: NotamTtlBatchResult,
+        search_res: ApronSearchOutput,
+        span_res: RunwaySpanVerdict,
+        authorization_audit: dict[str, Any] | None = None,
+        version_trace: dict[str, Any] | None = None,
+    ) -> ApronDispatchReceipt:
+        """Compile a receipt without persisting it (used by version reconciliation)."""
+        return compile_dispatch_receipt(
+            role=role,
+            as_of_utc=as_of_utc,
+            snap=snap,
+            intent=intent,
+            acl_res=acl_res,
+            ttl_res=ttl_res,
+            search_res=search_res,
+            span_res=span_res,
+            authorization_audit=authorization_audit,
+            version_trace=version_trace,
+        )
+
+    def save_receipt(self, receipt: ApronDispatchReceipt) -> int:
+        """Persist a compiled receipt and return its archive sequence number."""
+        return save_receipt_record(self._store, receipt)
+
     def archive_dispatch(
         self,
         role: str,
@@ -39,9 +70,11 @@ class ApronRagReceiptService:
         ttl_res: NotamTtlBatchResult,
         search_res: ApronSearchOutput,
         span_res: RunwaySpanVerdict,
+        authorization_audit: dict[str, Any] | None = None,
+        version_trace: dict[str, Any] | None = None,
     ) -> tuple[ApronDispatchReceipt, int]:
         """Compile receipt and store in SQLite WAL archive."""
-        receipt = compile_dispatch_receipt(
+        receipt = self.compile_dispatch(
             role=role,
             as_of_utc=as_of_utc,
             snap=snap,
@@ -50,8 +83,10 @@ class ApronRagReceiptService:
             ttl_res=ttl_res,
             search_res=search_res,
             span_res=span_res,
+            authorization_audit=authorization_audit,
+            version_trace=version_trace,
         )
-        seq = save_receipt_record(self._store, receipt)
+        seq = self.save_receipt(receipt)
         return receipt, seq
 
     def list_receipts(self, limit: int = 20, policy_hash: str | None = None) -> list[dict[str, Any]]:

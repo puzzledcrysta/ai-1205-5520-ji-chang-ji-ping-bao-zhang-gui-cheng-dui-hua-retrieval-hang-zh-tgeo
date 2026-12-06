@@ -10,6 +10,7 @@ from .contracts import RegistryLogRow, RegistryMutation, RegistrySnapshot
 from .registry_db import (
     apply_registry_mutation,
     fetch_live_snapshot,
+    fetch_revision_snapshot,
     query_registry_log,
     seed_registry_epoch,
     switch_registry_epoch,
@@ -65,10 +66,15 @@ class AirportRuleRegistryService:
             operator=mutation.operator,
             reason=mutation.reason,
             manifest_file=self._manifest,
+            base_policy_hash=mutation.base_policy_hash,
         )
         for watcher in self._watchers:
             watcher(updated)
         return updated
+
+    def snapshot_at(self, epoch: int) -> RegistrySnapshot:
+        """Return the immutable policy revision stored at ``epoch``."""
+        return fetch_revision_snapshot(self._store, epoch)
 
     def rollback_to(self, expected_epoch: int, target_epoch: int) -> RegistrySnapshot:
         """Switch active epoch back to target_epoch and notify watchers."""

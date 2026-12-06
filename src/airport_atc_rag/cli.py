@@ -142,6 +142,61 @@ def run_receipts_cli(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_precheck_cli(args: argparse.Namespace) -> int:
+    """Run the passage pre-check entry (zone verdict or full retrieval)."""
+    db = args.db or os.environ.get("AIRPORT_RAG_DB", "/tmp/airport_atc_rag.db")
+    with tempfile.TemporaryDirectory() as tmp:
+        sys_app = create_apron_system(db_path=db if args.persist_db else str(Path(tmp) / "precheck.db"), policy_path=args.config)
+        try:
+            adhoc = json.loads(args.adhoc_json) if args.adhoc_json else ()
+            messages = [{"speaker": "coordinator", "text": m} for m in args.message] if args.message else None
+            result = sys_app.precheck_passage(
+                zone=args.zone,
+                role=args.role,
+                badge_level=args.badge,
+                adhoc_acl=adhoc,
+                as_of_utc=args.as_of_utc,
+                messages=messages,
+                dispatch_id=args.dispatch_id,
+            )
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        except ApronRuleError as exc:
+            print(json.dumps({"status": "ERROR", "err_code": exc.err_code, "detail": exc.detail}, ensure_ascii=False, indent=2))
+            return 2
+        finally:
+            sys_app.close_all()
+
+
+def run_rollback_cli(args: argparse.Namespace) -> int:
+    """Roll back the live rule epoch and adjudicate existing orders."""
+    db = args.db or os.environ.get("AIRPORT_RAG_DB", "/tmp/airport_atc_rag.db")
+    sys_app = create_apron_system(db_path=db, policy_path=args.config)
+    try:
+        snap, adjudication = sys_app.rollback_and_adjudicate(
+            expected_epoch=args.expected_epoch,
+            target_epoch=args.target_epoch,
+        )
+        print(
+            json.dumps(
+                {
+                    "status": "ROLLED_BACK",
+                    "epoch": snap.epoch,
+                    "policy_hash": snap.policy_hash,
+                    "adjudication": adjudication.to_dict(),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+    except ApronRuleError as exc:
+        print(json.dumps({"status": "CONFLICT", "err_code": exc.err_code, "detail": exc.detail}, ensure_ascii=False, indent=2))
+        return 2
+    finally:
+        sys_app.close_all()
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="airport-atc-rag", description="Airport Apron Dispatch RAG CLI")
     parser.add_argument("--db", default=None)
@@ -173,6 +228,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_rec.add_argument("--limit", type=int, default=10)
     p_rec.add_argument("--policy-hash", default=None)
     p_rec.set_defaults(fn=run_receipts_cli)
+
+    p_pre = sub.add_parser("precheck", help="Passage pre-check (zone verdict or full retrieval)")
+    p_pre.add_argument("--db", default=None)
+    p_pre.add_argument("--config", default=None)
+    p_pre.add_argument("--dispatch-id", default="CLI-PRECHECK")
+    p_pre.add_argument("--zone", default="T2-INTL")
+    p_pre.add_argument("--role", default="GROUND-HANDLER")
+    p_pre.add_argument("--badge", type=int, default=1)
+    p_pre.add_argument("--as-of-utc", default="2026-08-22T09:00:00Z")
+    p_pre.add_argument("--adhoc-json", default=None, help="JSON list of ad-hoc ACL rules with sign-off fields")
+    p_pre.add_argument("--message", action="append", default=None, help="Optional retrieval query; repeat for turns")
+    p_pre.add_argument("--persist-db", action="store_true", help="Use --db instead of a temp database")
+    p_pre.set_defaults(fn=run_precheck_cli)
+
+    p_rb = sub.add_parser("rollback", help="Roll back live rule epoch and adjudicate old orders")
+    p_rb.add_argument("--db", default=None)
+    p_rb.add_argument("--config", default=None)
+    p_rb.add_argument("--expected-epoch", type=int, required=True)
+    p_rb.add_argument("--target-epoch", type=int, required=True)
+    p_rb.set_defaults(fn=run_rollback_cli)
 
     ns = parser.parse_args(argv)
     return int(ns.fn(ns))

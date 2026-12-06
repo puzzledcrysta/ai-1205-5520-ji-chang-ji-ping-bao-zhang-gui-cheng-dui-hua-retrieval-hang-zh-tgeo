@@ -31,6 +31,9 @@ class RegistryMutation:
     terminal_acl: list[dict[str, Any]] | None = None
     notam_patches: dict[str, dict[str, Any]] | None = None
     scoring_cfg: dict[str, Any] | None = None
+    #: Optional content fence: when set, commit also requires the live
+    #: policy_hash to equal this value (rejects late old-version submissions).
+    base_policy_hash: str | None = None
 
 
 @dataclass(frozen=True)

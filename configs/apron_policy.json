@@ -10,6 +10,20 @@
   "ood_prob_floor": 0.22,
   "ood_overlap_floor": 0.14,
   "ood_entropy_cap": 0.96,
+  "protected_zones": ["TOWER-OPS", "FUEL-FARM"],
+  "zone_aliases": {
+    "塔台运行区": "TOWER-OPS",
+    "塔台操作区": "TOWER-OPS",
+    "塔台管制区": "TOWER-OPS",
+    "塔台区": "TOWER-OPS",
+    "塔台": "TOWER-OPS",
+    "航油区": "FUEL-FARM",
+    "航油库区": "FUEL-FARM",
+    "航油站": "FUEL-FARM",
+    "航油": "FUEL-FARM",
+    "油区": "FUEL-FARM",
+    "航空油区": "FUEL-FARM"
+  },
   "terminal_acl": [
     {"policy_id": "T-01", "directive": "GRANT", "role": "APRON-COORD", "zone": "T1-DOM", "min_badge": 1},
     {"policy_id": "T-02", "directive": "GRANT", "role": "APRON-COORD", "zone": "T2-INTL", "min_badge": 2},

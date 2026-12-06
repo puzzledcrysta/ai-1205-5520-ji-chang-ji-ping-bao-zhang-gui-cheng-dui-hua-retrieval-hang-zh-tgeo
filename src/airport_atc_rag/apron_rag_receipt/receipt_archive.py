@@ -62,6 +62,8 @@ def compile_dispatch_receipt(
     ttl_res: NotamTtlBatchResult,
     search_res: ApronSearchOutput,
     span_res: RunwaySpanVerdict,
+    authorization_audit: dict[str, Any] | None = None,
+    version_trace: dict[str, Any] | None = None,
 ) -> ApronDispatchReceipt:
     """Compile immutable ApronDispatchReceipt from all stage outputs."""
     verdict_code = span_res.verdict_code
@@ -118,6 +120,8 @@ def compile_dispatch_receipt(
             "ttl_cache": ttl_res.cache_reused,
             "search_cache": search_res.cache_reused,
         },
+        authorization_audit=dict(authorization_audit or acl_res.authorization_audit or {}),
+        version_trace=dict(version_trace or {}),
     )
 
 
@@ -153,6 +157,8 @@ def receipt_as_dict(receipt: ApronDispatchReceipt) -> dict[str, Any]:
             for p in receipt.proofs
         ],
         "cache_trace": receipt.cache_trace,
+        "authorization_audit": receipt.authorization_audit,
+        "version_trace": receipt.version_trace,
     }
 
 

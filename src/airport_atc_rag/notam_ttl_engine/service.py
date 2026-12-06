@@ -33,12 +33,16 @@ class NotamTtlEngineService:
         as_of_utc: str,
         strict_overlap: bool = False,
         policy_hash: str | None = None,
+        patches: dict[str, dict[str, Any]] | None = None,
     ) -> NotamTtlBatchResult:
-        """Select ACTIVE NOTAMs covering as_of_utc inside [activate, expire)."""
+        """Select ACTIVE NOTAMs covering as_of_utc inside [activate, expire).
+
+        ``policy_hash`` / ``patches`` pin the exact registry snapshot of the
+        calling dispatch; the watcher-maintained current patches are used only
+        when no explicit snapshot is supplied.
+        """
         active_hash = policy_hash or self._policy_hash
-        if active_hash != self._policy_hash:
-            self._cache.clear()
-            self._policy_hash = active_hash
+        active_patches = dict(patches) if patches is not None else dict(self._patches)
 
         sec = utc_iso_to_seconds(as_of_utc)
         sig = compute_sha256_tree(
@@ -53,7 +57,8 @@ class NotamTtlEngineService:
                 for b in bulletins
             ]
         )
-        key = (active_hash, sec, sig, strict_overlap)
+        patches_sig = compute_sha256_tree(active_patches)
+        key = (active_hash, sec, sig, strict_overlap, patches_sig)
         cached = self._cache.get(key)
         if cached is not None:
             return NotamTtlBatchResult(
@@ -65,7 +70,7 @@ class NotamTtlEngineService:
                 overlap_alerts=cached.overlap_alerts,
             )
 
-        descriptors = [merge_notam_patches(b, self._patches) for b in bulletins]
+        descriptors = [merge_notam_patches(b, active_patches) for b in bulletins]
         disp_sec, active_ids, dropped, alerts = evaluate_notam_ttl(
             descriptors, as_of_utc=as_of_utc, strict_overlap=strict_overlap
         )

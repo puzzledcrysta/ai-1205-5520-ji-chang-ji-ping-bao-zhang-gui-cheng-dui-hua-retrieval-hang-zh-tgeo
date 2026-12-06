@@ -21,6 +21,7 @@
 | `runway_span_verify` | NFKC 字符偏移溯源与温度校准 OOD 暂缓门控 | 模块门面 `service.py` | `src/airport_atc_rag/runway_span_verify/contracts.py` `src/airport_atc_rag/runway_span_verify/icao_grounder.py` `src/airport_atc_rag/runway_span_verify/service.py` | `tests/test_runway_span_verify.py` |
 | `airport_rule_registry` | SQLite WAL 乐观锁规则注册表与原子清单 | 模块门面 `service.py` | `src/airport_atc_rag/airport_rule_registry/contracts.py` `src/airport_atc_rag/airport_rule_registry/registry_db.py` `src/airport_atc_rag/airport_rule_registry/service.py` | `tests/test_airport_rule_registry.py` |
 | `apron_rag_receipt` | 机坪保障处置答复单合成与 WAL 归档 | 模块门面 `service.py` | `src/airport_atc_rag/apron_rag_receipt/contracts.py` `src/airport_atc_rag/apron_rag_receipt/receipt_archive.py` `src/airport_atc_rag/apron_rag_receipt/service.py` | `tests/test_apron_rag_receipt.py` |
+| `dispatch_lifecycle` | 旧单处置进展、回滚裁定与续行放行闸门 | 模块门面 `service.py` | `src/airport_atc_rag/dispatch_lifecycle/contracts.py` `src/airport_atc_rag/dispatch_lifecycle/order_archive.py` `src/airport_atc_rag/dispatch_lifecycle/service.py` | `tests/test_dispatch_governance.py` |
 
 ## 3. 边界条件与可靠性设计
 
